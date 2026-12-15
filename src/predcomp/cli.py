@@ -1,5 +1,3 @@
-"""CLI: samples / list / run / benchmark / verify / summarize / lpc2d."""
-
 from __future__ import annotations
 
 import argparse
@@ -12,7 +10,6 @@ from pathlib import Path
 import numpy as np
 
 from .codec import encode_with, verify_lossless
-from .fetch_data import fetch_real_samples
 from .huffman import codebook_overhead_bits
 from .image_io import load_gray, save_gray
 from .lpc2d import encode_lpc2d, verify_lpc2d
@@ -32,7 +29,6 @@ def _default_root() -> Path:
 
 
 def _collect_images(path: Path) -> list[Path]:
-    """Jeden PNG albo wszystkie PNG w katalogu/podkatalogach (bez `_raw`)."""
     if path.is_file():
         return [path] if path.suffix.lower() == ".png" else []
     if not path.is_dir():
@@ -49,12 +45,6 @@ def cmd_samples(args: argparse.Namespace) -> int:
     for p in paths:
         print(f"  {p.name}")
     return 0
-
-
-def cmd_fetch_data(args: argparse.Namespace) -> int:
-    paths = fetch_real_samples(args.out, max_side=args.max_side, force=args.force)
-    print(f"gotowe: {len(paths)} obrazów: {args.out}")
-    return 0 if paths else 1
 
 
 def cmd_list(_args: argparse.Namespace) -> int:
@@ -380,7 +370,6 @@ def cmd_lpc2d(args: argparse.Namespace) -> int:
 
     plots_dir = out_dir / "plots"
     plots_dir.mkdir(exist_ok=True)
-    # wykres tylko dla pierwszego obrazu (lub gdy jeden)
     for stem in {r["image"] for r in rows}:
         stem_rows = [r for r in rows if r["image"] == stem]
         tmp = out_dir / f"_tmp_{stem}_lpc2d.csv"
@@ -424,7 +413,6 @@ def cmd_verify(args: argparse.Namespace) -> int:
         if not ok:
             failed += 1
     if args.lpc2d:
-        # --crop dotyczy tylko rejestru; LPC 2D ma osobny wycinek (domyślnie 140x140)
         if args.lpc2d_crop:
             lch, lcw = (int(x) for x in args.lpc2d_crop.split("x"))
             lpc_crop = (lch, lcw)
@@ -452,12 +440,6 @@ def build_parser() -> argparse.ArgumentParser:
     s.add_argument("--out", default=str(root / "data" / "samples"))
     s.add_argument("--size", type=int, default=128)
     s.set_defaults(func=cmd_samples)
-
-    s = sub.add_parser("fetch-data", help="pobierz Kodak + Wikimedia: data/real")
-    s.add_argument("--out", default=str(root / "data" / "real"))
-    s.add_argument("--max-side", type=int, default=512, help="dłuższy bok PNG w skali szarości")
-    s.add_argument("--force", action="store_true", help="pobierz ponownie mimo istniejących plików")
-    s.set_defaults(func=cmd_fetch_data)
 
     s = sub.add_parser("list", help="lista trybów predykcji")
     s.set_defaults(func=cmd_list)

@@ -1,5 +1,3 @@
-// Technika obrazowa – sprawozdanie (temat 3)
-// typst compile sprawozdanie/main.typ
 
 #set document(
   title: "Kompresja obrazu – kodowanie różnicowe/predykcyjne",
@@ -50,7 +48,7 @@
 Celem było zaimplementowanie bezstratnej kompresji obrazów w skali szarości
 metodą kodowania różnicowego: piksel przewidujemy z już znanych sąsiadów
 i kodujemy resztę $e = I - hat(I)$, czyli różnicę między wartością piksela
-a jego predykcją. Z karty projektu wynikają trzy obowiązki: kilka trybów
+a jego predykcją. Kilka trybów
 predykcji (w tym 1–3 sąsiadów oraz LPC przy różnych długościach odcinków
 i bloków), porównanie oryginału z resztami (histogram, energia, entropia)
 oraz statyczny Huffman zestawiony z entropią $H$.
@@ -62,7 +60,7 @@ krawędzie, gładkie plamy, szum niezależny, pole „naturalish” (widmo $1\/f
 z rozmyciem).
 
 *Rzeczywiste* (`data/real/`, dłuższy bok $lt.eq 512$): sześć klatek Kodak
-oraz pięć obrazów z Wikimedia Commons. Źródła: `data/real/SOURCES.md`.
+oraz pięć obrazów z Wikimedia Commons.
 
 #figure(
   grid(
@@ -457,9 +455,3 @@ $24 times 40$, LPC 2D na $140 times 140$.
       sprawozdania Typst i wnioski.],
   ),
 )
-
-#v(0.35em)
-#text(size: 9pt, fill: luma(90))[
-  CSV: `sprawozdanie/dane/` (`benchmark_quick.csv`, `lpc_row_sweep.csv`,
-  `lpc2d.csv`, `best_per_image.csv`, `mean_by_predictor.csv`).
-]

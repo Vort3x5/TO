@@ -1,5 +1,3 @@
-"""Wykresy do sprawozdania."""
-
 from __future__ import annotations
 
 import csv
@@ -37,7 +35,6 @@ def plot_histogram(
 
 
 def plot_benchmark_bars(csv_path: str | Path, out_path: str | Path, image_name: str) -> None:
-    """Słupki entropii reszt i średniej długości Huffmana dla jednego obrazu."""
     with Path(csv_path).open(newline="") as f:
         rows = [r for r in csv.DictReader(f) if r["image"] == image_name]
     if not rows:
@@ -69,7 +66,6 @@ def plot_benchmark_bars(csv_path: str | Path, out_path: str | Path, image_name: 
 
 
 def plot_lpc_sweep(csv_path: str | Path, out_path: str | Path, image_name: str) -> None:
-    """Entropia reszt LPC 1D w funkcji długości bloku, osobne serie na rząd."""
     with Path(csv_path).open(newline="") as f:
         rows = [
             r
@@ -83,7 +79,6 @@ def plot_lpc_sweep(csv_path: str | Path, out_path: str | Path, image_name: str) 
 
     by_order: dict[int, list[tuple[int, float]]] = {}
     for r in rows:
-        # lpc_row_o{order}_b{block}
         parts = r["predictor"].split("_")
         order = int(parts[2][1:])
         block = int(parts[3][1:])
@@ -109,7 +104,6 @@ def plot_lpc_sweep(csv_path: str | Path, out_path: str | Path, image_name: str) 
 
 
 def plot_lpc2d_tradeoff(csv_path: str | Path, out_path: str | Path) -> None:
-    """H reszt, narzut współczynników i suma vs rozmiar bloku N (LPC 2D)."""
     with Path(csv_path).open(newline="") as f:
         rows = list(csv.DictReader(f))
     if not rows:

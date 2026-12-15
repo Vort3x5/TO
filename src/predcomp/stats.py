@@ -1,5 +1,3 @@
-"""Metryki: histogram, energia, entropia, Huffman (wspólne np.unique)."""
-
 from __future__ import annotations
 
 from dataclasses import dataclass
@@ -55,5 +53,4 @@ def analyze(arr: np.ndarray) -> SignalStats:
 
 
 def wrap_residuals_mod256(residuals: np.ndarray) -> np.ndarray:
-    """Redukcja reszt do {0..255} jak w filtrach PNG / JPEG-LS (mod 256)."""
     return np.mod(residuals.astype(np.int32), 256).astype(np.int16)

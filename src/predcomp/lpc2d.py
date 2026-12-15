@@ -1,5 +1,3 @@
-"""LPC 2D w blokach: Î = αA+βB+γC+δD; 4 współczynniki × 11 bitów w side-info."""
-
 from __future__ import annotations
 
 from dataclasses import dataclass
@@ -14,7 +12,6 @@ N_COEFFS = 4
 
 
 def _neighbors4(img: np.ndarray) -> tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray]:
-    """A,B,C jak w `_neighbors`; D=górny-prawy, przy x=w-1 jest D:=B."""
     a, b, c = _neighbors(img)
     imgf = img.astype(np.float64, copy=False)
     d = np.zeros_like(imgf)
@@ -60,7 +57,6 @@ def _predict_pixel(
     x: int,
     coeffs: np.ndarray,
 ) -> float:
-    """Ta sama konwencja krawędzi co `_neighbors` / left."""
     h, w = recon.shape
     if y == 0 and x == 0:
         return 0.0
@@ -87,7 +83,7 @@ class Lpc2dResult:
     n_blocks: int
     block: int
     huffman_avg_bits: float
-    coeff_grid: np.ndarray  # (n_by, n_bx, 4)
+    coeff_grid: np.ndarray
 
 
 def encode_lpc2d(
@@ -96,8 +92,7 @@ def encode_lpc2d(
     *,
     coeff_bits: int = LPC_COEFF_BITS,
 ) -> Lpc2dResult:
-    """Predykcja Î = αA+βB+γC+δD; współczynniki kwantowane i liczone w narzucie."""
-    del coeff_bits  # wspólna stała LPC_COEFF_BITS w quantize_lpc_coeffs
+    del coeff_bits
     img = np.asarray(image, dtype=np.uint8)
     h, w = img.shape
     imgf = img.astype(np.float64)
@@ -121,8 +116,6 @@ def encode_lpc2d(
                 + gg * c[by:y1, bx:x1]
                 + dd * d[by:y1, bx:x1]
             )
-            # krawędzie bez pełnego sąsiedztwa 2D: pierwszy wiersz = left,
-            # pierwsza kolumna = above (b[0,0] i tak jest 0)
             if by == 0:
                 pred[0, bx:x1] = a[0, bx:x1]
             if bx == 0:
@@ -149,7 +142,6 @@ def decode_lpc2d(
     coeff_grid: np.ndarray,
     block: int,
 ) -> np.ndarray:
-    """Sekwencyjna rekonstrukcja z reszt i siatki współczynników."""
     res = np.asarray(residuals, dtype=np.int16)
     h, w = res.shape
     recon = np.zeros((h, w), dtype=np.uint8)

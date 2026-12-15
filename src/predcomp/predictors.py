@@ -1,5 +1,3 @@
-"""Tryby predykcji: każdy zwraca pełną mapę predykcji (przyczynową względem rastra)."""
-
 from __future__ import annotations
 
 from dataclasses import dataclass
@@ -12,11 +10,6 @@ PredictMap = Callable[[np.ndarray], np.ndarray]
 
 
 def _neighbors(img: np.ndarray) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
-    """A=lewy, B=górny, C=górny-lewy.
-
-    Wspólna obsługa krawędzi: przy x=0 jest A:=B i C:=B, przy y=0 jest B:=A
-    i C:=A; (0,0) zostaje 0. Dzięki temu left/above/planar/LPC dzielą konwencję.
-    """
     imgf = img.astype(np.float64, copy=False)
     a = np.zeros_like(imgf)
     b = np.zeros_like(imgf)
@@ -24,7 +17,6 @@ def _neighbors(img: np.ndarray) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
     a[:, 1:] = imgf[:, :-1]
     b[1:, :] = imgf[:-1, :]
     c[1:, 1:] = imgf[:-1, :-1]
-    # najpierw A/C na pierwszej kolumnie z B, potem B/C na pierwszym wierszu z A
     a[1:, 0] = b[1:, 0]
     c[1:, 0] = b[1:, 0]
     b[0, 1:] = a[0, 1:]
@@ -63,7 +55,6 @@ def pred_weighted(img: np.ndarray) -> np.ndarray:
 
 
 def pred_median(img: np.ndarray) -> np.ndarray:
-    """Mediana trzech wartości: suma − min − max (bez sortowania)."""
     a, b, c = _neighbors(img)
     amin = np.minimum(np.minimum(a, b), c)
     amax = np.maximum(np.maximum(a, b), c)
@@ -71,7 +62,6 @@ def pred_median(img: np.ndarray) -> np.ndarray:
 
 
 def pred_med(img: np.ndarray) -> np.ndarray:
-    """MED z JPEG-LS: mediana(A, B, A+B−C)."""
     a, b, c = _neighbors(img)
     d = a + b - c
     amin = np.minimum(np.minimum(a, b), d)
@@ -113,7 +103,6 @@ def pred_two_above(img: np.ndarray) -> np.ndarray:
 
 
 def pred_quadratic_row(img: np.ndarray) -> np.ndarray:
-    """Ekstrapolacja: 3·A − 3·A₂ + A₃ (dla x≥3); wcześniej left / liniowa."""
     imgf = img.astype(np.float64, copy=False)
     out = np.zeros_like(imgf)
     out[:, 1] = imgf[:, 0]
@@ -122,14 +111,11 @@ def pred_quadratic_row(img: np.ndarray) -> np.ndarray:
     return out
 
 
-# Stałoprzecinkowo: round(c * 256) / 256 (dokładne ±1, ±1/2, ±2, …).
-# Side-info LPC 2D: k = round(c*256) ∈ [-512, 512] → 11 bitów na współczynnik.
 LPC_FRAC = 256
 LPC_COEFF_BITS = 11
 
 
 def quantize_lpc_coeffs(coeffs: np.ndarray, frac: int = LPC_FRAC) -> np.ndarray:
-    """Kwantyzacja: round(c·frac)/frac, zakres [-2, 2] włącznie."""
     k = np.clip(np.rint(np.asarray(coeffs, dtype=np.float64) * frac), -2 * frac, 2 * frac)
     return k / float(frac)
 
@@ -140,7 +126,6 @@ def _fit_lpc(samples: np.ndarray, order: int) -> np.ndarray | None:
         return None
     y = samples[order:]
     x = np.column_stack([samples[order - 1 - k : n - 1 - k] for k in range(order)])
-    # osobliwy / niedookreślony układ → left (stabilniej niż min-norma lstsq)
     if np.linalg.matrix_rank(x, tol=1e-6) < order:
         return None
     try:
@@ -151,11 +136,6 @@ def _fit_lpc(samples: np.ndarray, order: int) -> np.ndarray | None:
 
 
 def _lpc_line(line: np.ndarray, order: int, block: int) -> np.ndarray:
-    """LPC 1D: współczynniki stałe w segmencie `block`, z poprzedniego okna.
-
-    Pierwszy segment (i nieudana estymacja) używa predykcji left.
-    Współczynniki są kwantowane do stałego przecinka.
-    """
     n = line.size
     out = np.zeros(n, dtype=np.float64)
     for seg_start in range(0, n, block):
@@ -219,7 +199,6 @@ def make_lpc_col(order: int, block: int) -> PredictMap:
         for x, col in enumerate(imgf.T):
             out_t[x] = _lpc_line(col, order, block)
         out = out_t.T
-        # ta sama krawędź co above: B (przy y=0 równe A)
         out[0, :] = b[0, :]
         return out
 
@@ -228,13 +207,6 @@ def make_lpc_col(order: int, block: int) -> PredictMap:
 
 
 def make_selector(block: int = 8) -> PredictMap:
-    """W bloku wybierz {left, above, planar} wg energii na dostępnej ramce przyczynowej.
-
-    Ramka: wiersz nad blokiem (y=by-1, x∈[bx,x1)), opcjonalnie kolumna bx-1
-    z wierszy bloku *powyżej*, oraz lewa krawędź bieżącego wiersza bloku
-    (y=by, x∈[bx-block,bx)) gdy bx>0. Nie używamy pikseli wewnątrz bloku.
-    """
-
     def predict(img: np.ndarray) -> np.ndarray:
         maps = (pred_left(img), pred_above(img), pred_planar(img))
         imgf = img.astype(np.float64, copy=False)

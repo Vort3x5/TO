@@ -1,5 +1,3 @@
-"""Statyczny kod Huffmana: długości, średnia bitowa i opcjonalnie słowa kodowe."""
-
 from __future__ import annotations
 
 import heapq
@@ -48,7 +46,6 @@ def _lengths_and_codes(root: _Node) -> tuple[dict[int, int], dict[int, str]]:
 
 
 def build_huffman_from_counts(values: np.ndarray, counts: np.ndarray) -> HuffmanResult:
-    """values[i] ma częstość counts[i] (z np.unique(..., return_counts=True))."""
     n = int(counts.sum())
     if n == 0:
         return HuffmanResult(0.0, 0, 0, 0, {}, {})
@@ -75,5 +72,4 @@ def build_huffman(symbols: np.ndarray) -> HuffmanResult:
 
 
 def codebook_overhead_bits(codebook_size: int, *, symbol_bits: int = 9, max_len_bits: int = 5) -> int:
-    """Grube oszacowanie narzutu na zapis drzewa / tabeli (symbol + długość)."""
     return codebook_size * (symbol_bits + max_len_bits)

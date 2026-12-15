@@ -1,5 +1,3 @@
-"""Wczytywanie / zapis obrazów jako jednokanałowa macierz uint8."""
-
 from __future__ import annotations
 
 from pathlib import Path
@@ -9,7 +7,6 @@ from PIL import Image
 
 
 def load_gray(path: str | Path) -> np.ndarray:
-    """Wczytaj obraz i zredukuj do luminancji Y (uint8, shape HxW)."""
     img = Image.open(path)
     if img.mode != "L":
         img = img.convert("L")
@@ -23,7 +20,6 @@ def save_gray(path: str | Path, arr: np.ndarray) -> None:
 
 
 def to_y_from_rgb(rgb: np.ndarray) -> np.ndarray:
-    """BT.601 luma z float RGB [0,255] → uint8."""
     r = rgb[..., 0].astype(np.float64)
     g = rgb[..., 1].astype(np.float64)
     b = rgb[..., 2].astype(np.float64)

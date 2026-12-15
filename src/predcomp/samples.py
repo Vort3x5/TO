@@ -1,5 +1,3 @@
-"""Syntetyczny zestaw testowy o różnej charakterystyce."""
-
 from __future__ import annotations
 
 from pathlib import Path
@@ -39,7 +37,6 @@ def _edges(size: int = 128) -> np.ndarray:
     img = np.full((size, size), 40, dtype=np.uint8)
     img[:, size // 3 : 2 * size // 3] = 200
     img[size // 2 :, :] = np.minimum(img[size // 2 :, :] + 40, 255)
-    # skośna krawędź
     for y in range(size):
         x = int(y * 0.7) % size
         img[y, x : x + 3] = 255
@@ -52,7 +49,6 @@ def _noise(size: int = 128, seed: int = 1) -> np.ndarray:
 
 
 def _naturalish(size: int = 128, seed: int = 2) -> np.ndarray:
-    """Szum 1/f-ish + blur: przybliżenie zdjęcia naturalnego bez zewnętrznych plików."""
     rng = np.random.default_rng(seed)
     spectrum = rng.normal(size=(size, size)) + 1j * rng.normal(size=(size, size))
     fy = np.fft.fftfreq(size)[:, None]

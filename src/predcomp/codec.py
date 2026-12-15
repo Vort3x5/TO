@@ -1,5 +1,3 @@
-"""Bezstratne kodowanie różnicowe na mapach predykcji."""
-
 from __future__ import annotations
 
 import numpy as np
@@ -12,7 +10,6 @@ def quantize_pred(pred: np.ndarray) -> np.ndarray:
 
 
 def encode(image: np.ndarray, predict_map: PredictMap) -> tuple[np.ndarray, np.ndarray]:
-    """reszty = obraz − Q(predykcja); rekonstrukcja z encode = kopia obrazu."""
     img = np.asarray(image, dtype=np.uint8)
     pred_q = quantize_pred(predict_map(img))
     residuals = img.astype(np.int16) - pred_q
@@ -24,12 +21,6 @@ def encode_with(image: np.ndarray, predictor: Predictor) -> tuple[np.ndarray, np
 
 
 def decode(residuals: np.ndarray, predict_map: PredictMap) -> np.ndarray:
-    """
-    Sekwencyjna rekonstrukcja (przyczynowa).
-
-    Koszt O(H·W) wywołań predict_map; OK do weryfikacji na małych obrazach;
-    benchmark używa wyłącznie encode.
-    """
     res = np.asarray(residuals, dtype=np.int16)
     h, w = res.shape
     recon = np.zeros((h, w), dtype=np.uint8)
@@ -53,14 +44,6 @@ def verify_lossless(
     full_decode: bool = False,
     crop: tuple[int, int] | None = None,
 ) -> bool:
-    """
-    Weryfikacja:
-    1) przyczynowość (predykcja na obrazie obciętym od punktu cięcia),
-    2) opcjonalnie pełne sekwencyjne decode (wolne; sensowne na wycinku).
-
-    Samo `pred_q + residuals == img` wynika z definicji encode i nie jest
-    wystarczającym testem bezstratności.
-    """
     img = np.asarray(image, dtype=np.uint8)
     if crop is not None:
         ch, cw = crop

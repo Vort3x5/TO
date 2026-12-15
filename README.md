@@ -5,10 +5,26 @@ Projekt z Techniki obrazowej: porównanie trybów predykcji, metryk reszt
 
 ## Uruchomienie
 
+### Bez Nixa (pip / venv)
+
+```bash
+python3 -m venv .venv
+source .venv/bin/activate   # Windows: .venv\Scripts\activate
+pip install -r requirements.txt
+export PYTHONPATH=src       # Windows (cmd): set PYTHONPATH=src
+
+python -m predcomp.cli --help
+python -m predcomp.cli benchmark --predictors quick --summarize
+python -m predcomp.cli verify data/real/kodak_kodim15.png --full-decode --crop 24x40
+python -m predcomp.cli verify data/real/kodak_kodim15.png --predictors left --lpc2d
+python -m predcomp.cli lpc2d data/real
+```
+
+### Z Nixem
+
 ```bash
 nix develop
 python -m predcomp.cli samples
-python -m predcomp.cli fetch-data
 python -m predcomp.cli benchmark --predictors quick --summarize
 python -m predcomp.cli verify data/real/kodak_kodim15.png --full-decode --crop 24x40
 python -m predcomp.cli verify data/real/kodak_kodim15.png --predictors left --lpc2d
@@ -17,13 +33,11 @@ python -m predcomp.cli lpc2d data/real
 
 
 Wyniki robocze: `results/` (gitignore). Kopie do sprawozdania: `sprawozdanie/dane/`.
-Źródła obrazów: [`data/real/SOURCES.md`](data/real/SOURCES.md).
 
 | Komenda | Opis |
 |---|---|
 | `list` | tryby predykcji |
 | `samples` | syntetyczny zbiór PNG |
-| `fetch-data` | Kodak + Wikimedia (skala szarości ≤512 px) |
 | `run IMAGE --predictor NAME` | jeden pomiar (`--hist-out`, `--show-codes`, `--mod256`) |
 | `benchmark` | CSV + wykresy (`quick` / `all` / `lpc_row` / lista) |
 | `summarize` | `best_per_image.csv`, `mean_by_predictor.csv` (remisy = wspólne wygrane) |
